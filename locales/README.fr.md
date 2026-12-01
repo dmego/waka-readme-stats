@@ -48,9 +48,15 @@
 
 ## Travail préparatoire
 
+> [!IMPORTANT]
+> **Mise à jour de l'authentification de l'API WakaTime (à compter du 1er novembre 2026)**
+>
+> Depuis le 1er novembre 2026, les clés API WakaTime sont réservées aux plugins pris en charge. Les autres intégrations, y compris cette action GitHub, doivent utiliser un **jeton OAuth personnel** pour accéder aux statistiques de programmation.
+>
+> Obtenez votre jeton sur [WakaTime OAuth](https://wakatime.com/oauth) et remplacez la valeur du secret existant `WAKATIME_API_KEY` de votre dépôt. Il n'est pas nécessaire de modifier le nom du secret ni la configuration du workflow.
+
 1. Vous devez mettre à jour le fichier markdown (`.md`) avec 2 commentaires. Vous pouvez vous référer [ici](#update-your-readme) pour le mettre à jour.
-2. Vous aurez besoin d'une clé API WakaTime. Vous pouvez l'obtenir depuis les paramètres du compte WakaTime
-    - Vous pouvez vous référer [ici](#new-to-wakatime), si vous êtes nouveau sur WakaTime.
+2. Vous aurez besoin d'un **jeton d'accès OAuth WakaTime** pour récupérer vos statistiques de programmation. Consultez [Nouveau sur WakaTime](#new-to-wakatime) pour configurer le suivi et obtenir le jeton.
 3. Vous aurez besoin d'un jeton API GitHub avec les portées `repo` et `user` depuis [ici](https://github.com/settings/tokens) si vous exécutez l'action pour obtenir les métriques de commit.
    - Vous pouvez utiliser [cet exemple](#profile-repository) pour vous y retrouver.
 
@@ -58,10 +64,10 @@
 > Enabling the `repo` scope seems **DANGEROUS**, \
 > but this GitHub Action only accesses your commit timestamps and the number of lines of code added or deleted in repositories that you contributed to.
 
-4. Vous devez enregistrer la clé API WakaTime et le jeton d'accès personnel (PAT) GitHub dans les secrets du dépôt. Vous pouvez les trouver dans les Paramètres de votre dépôt. \
-  Assurez-vous de les enregistrer comme suit :
-    - Clé API WakaTime comme `WAKATIME_API_KEY=<votre clé API WakaTime>`
-    - Jeton d'accès personnel (PAT) GitHub comme `GH_TOKEN=<votre jeton d'accès GitHub>`
+4. Enregistrez le jeton d'accès OAuth WakaTime et le jeton API GitHub dans les secrets du dépôt. Ouvrez **Settings → Secrets and variables → Actions** et enregistrez-les comme suit :
+   - Jeton d'accès OAuth WakaTime sous `WAKATIME_API_KEY=<votre jeton d'accès OAuth WakaTime>`
+   - Jeton d'accès personnel GitHub (PAT) sous `GH_TOKEN=<votre jeton d'accès GitHub>`
+
 5. Vous pouvez activer et désactiver les drapeaux de fonctionnalité selon vos besoins.
 
 Cette action GitHub peut être configurée pour s'exécuter à tout moment souhaité à l'aide de `cron`. Consultez [Crontab.guru](https://crontab.guru/) et [celui-ci](https://crontab.cronhub.io/) pour générer des expressions `cron`.
@@ -79,6 +85,8 @@ Ajoutez un commentaire à votre `README.md` comme ceci :
 
 Ces lignes seront nos points d'entrée pour les métriques de développement.
 
+<a id="new-to-wakatime"></a>
+
 ## Nouveau sur WakaTime
 
 WakaTime vous donne une idée du temps réellement passé à coder. Cela vous aide à améliorer votre productivité et votre avantage concurrentiel.
@@ -86,7 +94,14 @@ WakaTime vous donne une idée du temps réellement passé à coder. Cela vous ai
 - Allez sur <https://wakatime.com> et créez un compte.
 - Obtenez votre clé API WakaTime depuis vos [Paramètres du compte sur WakaTime](https://wakatime.com/settings/account).
 - Installez le [plugin WakaTime](https://wakatime.com/plugins) dans votre éditeur / IDE préféré.
-- Collez votre clé API pour commencer l'analyse.
+- Collez votre clé API dans le plugin WakaTime de votre éditeur / IDE pour commencer à suivre votre activité de programmation.
+
+Pour récupérer vos statistiques de programmation avec cette action, obtenez un **jeton d'accès OAuth WakaTime** :
+
+- Connectez-vous à votre [compte WakaTime](https://wakatime.com).
+- Ouvrez la [page des jetons OAuth WakaTime](https://wakatime.com/oauth).
+- Générez et copiez votre jeton d'accès OAuth personnel.
+- **Important :** N'utilisez pas la clé API des paramètres de votre compte WakaTime. Les clés API sont destinées aux plugins des éditeurs et ne peuvent pas servir à récupérer les statistiques de programmation. Consultez la [documentation de l'API WakaTime](https://wakatime.com/developers#authentication) pour en savoir plus.
 
 ### Répertoire de profil
 
@@ -275,6 +290,57 @@ Le drapeau `SYMBOL_VERSION` peut être défini pour le symbole de la barre de pr
 |    2    |      ⣿     |       ⣀     |
 |    3    |      ⬛    |       ⬜    |
 
+**Barres de Progression SVG**
+
+Vous pouvez passer des barres de texte Unicode aux barres SVG colorées avec les drapeaux suivants :
+
+- `BAR_STYLE` — Définissez sur `"svg"` pour activer les barres SVG, ou `"text"` (par défaut) pour les barres Unicode
+- `BAR_COLOR` — Couleur hexadécimale pour la portion remplie (par défaut: `"#90CAF9"` bleu clair)
+- `BAR_TRACK_COLOR` — Couleur hexadécimale pour la piste d'arrière-plan (par défaut: `"#172f45"` bleu foncé)
+- `BAR_RADIUS` — Rayon de bordure pour les coins arrondis (par défaut: `"0"` pour carré)
+  - `"0"` = Bords carrés nets
+  - `"4"` = Coins légèrement arrondis
+  - Tout nombre entier positif fonctionne
+- `TEXT_PRIMARY_COLOR` — Couleur hexadécimale pour le texte principal de la liste SVG, comme les noms de langages/projets (par défaut : `"#c9d1d9"`)
+- `TEXT_SECONDARY_COLOR` — Couleur hexadécimale pour le texte secondaire de la liste SVG, comme les durées et pourcentages (par défaut : `"#8b949e"`)
+
+Exemple de flux de travail avec barres SVG activées :
+
+```yaml
+- uses: anmol098/waka-readme-stats@master
+  with:
+    WAKATIME_API_KEY: ${{ secrets.WAKATIME_API_KEY }}
+    GH_TOKEN: ${{ secrets.GH_TOKEN }}
+    BAR_STYLE: "svg"
+    BAR_COLOR: "#90CAF9"
+    BAR_TRACK_COLOR: "#172f45"
+    BAR_RADIUS: "4"
+    TEXT_PRIMARY_COLOR: "#c9d1d9"
+    TEXT_SECONDARY_COLOR: "#8b949e"
+```
+
+**Avant / après**
+
+Barres Unicode par défaut (`BAR_STYLE: "text"`, ou en omettant `BAR_STYLE`) :
+
+```text
+Vue          8 repos        ██████░░░░░░░░░░░░░░░░░░░   25.0%
+Java         6 repos        ████░░░░░░░░░░░░░░░░░░░░░   18.75%
+JavaScript   6 repos        ████░░░░░░░░░░░░░░░░░░░░░   18.75%
+PHP          3 repos        ██░░░░░░░░░░░░░░░░░░░░░░░   9.38%
+Python       2 repos        █░░░░░░░░░░░░░░░░░░░░░░░░   6.25%
+Dart         2 repos        █░░░░░░░░░░░░░░░░░░░░░░░░   6.25%
+CSS          2 repos        █░░░░░░░░░░░░░░░░░░░░░░░░   6.25%
+```
+
+Barres SVG, angles carrés (`BAR_STYLE: "svg"`, `BAR_RADIUS: "0"`, `BAR_COLOR` / `BAR_TRACK_COLOR` par défaut) :
+
+![Barres de progression SVG (carrées)](https://i.imgur.com/eShKuJH.png)
+
+Barres SVG, angles arrondis (`BAR_STYLE: "svg"`, `BAR_RADIUS: "4"`) :
+
+![Barres de progression SVG (arrondies)](https://i.imgur.com/dYOgG6I.png)
+
 Le drapeau `DEBUG_LOGGING` peut être défini pour augmenter la verbosité de la sortie de l'action GitHub, par défaut égal à la propriété de débogage interne du runner
 
 **Chronologie**
@@ -312,6 +378,7 @@ Les contributions sont les bienvenues ♥ ! Veuillez partager toute fonctionnali
 10. [Arnav Jindal](https://github.com/Daggy1234): Pour la demande de tirage [#48](https://github.com/anmol098/waka-readme-stats/pull/48)
 11. [Daniel Rowe](https://github.com/DanRowe): Pour la demande de tirage [#57](https://github.com/anmol098/waka-readme-stats/pull/57)
 12. [Ss5h](https://github.com/tlatkdgus1): Pour l'ajout de la prise en charge de l'écriture de phrases naturelles pour la traduction [#136](https://github.com/anmol098/waka-readme-stats/pull/136)
+13. [acheronx0577](https://github.com/acheronx0577): Pour l'ajout de la prise en charge des barres de progression SVG avec des options de couleur et de forme [#657](https://github.com/anmol098/waka-readme-stats/pull/657)
 
 <details>
 
@@ -456,6 +523,8 @@ Les contributions sont les bienvenues ♥ ! Veuillez partager toute fonctionnali
 - [Luicen Loua](https://github.com/lucien-loua)
 
 - [DataBoySu](https://github.com/DataBoySu)
+
+- [AcheronX.](https://github.com/acheronx0577)
 
 </details>
 

@@ -47,9 +47,15 @@
 
 ## 준비 작업
 
+> [!IMPORTANT]
+> **WakaTime API 인증 정책 변경 (2026년 11월 1일부터 적용)**
+>
+> 2026년 11월 1일부터 WakaTime API 키는 지원되는 플러그인에서만 사용할 수 있습니다. 이 GitHub Action을 포함한 다른 연동에서는 코딩 통계를 조회하려면 **개인 OAuth 토큰**을 사용해야 합니다.
+>
+> [WakaTime OAuth](https://wakatime.com/oauth)에서 토큰을 발급받고 저장소의 기존 `WAKATIME_API_KEY` 시크릿 값을 교체하세요. 시크릿 이름이나 워크플로 설정은 변경할 필요가 없습니다.
+
 1. `.md` 파일의 마크다운 파일을 2개의 주석으로 업데이트해야 합니다. 업데이트 방법은 [여기](#update-your-readme)를 참조하십시오.
-2. WakaTime API 키가 필요합니다. 이는 WakaTime 계정 설정에서 얻을 수 있습니다.
-    - WakaTime에 새로 오셨다면 [여기](#new-to-wakatime)를 참조하십시오.
+2. 코딩 통계를 조회하려면 **WakaTime OAuth 액세스 토큰**이 필요합니다. 활동 추적 설정과 토큰 발급 방법은 [WakaTime을 처음 사용하는 경우](#new-to-wakatime)를 참조하세요.
 3. 커밋 메트릭을 얻기 위해 액션을 실행하는 경우, [여기](https://github.com/settings/tokens)에서 `repo` 및 `user` 범위를 가진 GitHub API 토큰이 필요합니다.
    - [이](#profile-repository) 예제를 사용하여 이를 설정할 수 있습니다.
 
@@ -57,10 +63,10 @@
 > Enabling the `repo` scope seems **DANGEROUS**, \
 > but this GitHub Action only accesses your commit timestamps and the number of lines of code added or deleted in repositories that you contributed to.
 
-4. 저장소 비밀에 WakaTime API 키와 GitHub API 토큰을 저장해야 합니다. 이는 저장소의 설정에서 찾을 수 있습니다. \
-  다음처럼 저장해야 합니다:
-    - WakaTime API 키를 `WAKATIME_API_KEY=<your wakatime API Key>`로 저장
-    - GitHub 개인 액세스 토큰(PAT)을 `GH_TOKEN=<your github access token>`로 저장
+4. WakaTime OAuth 액세스 토큰과 GitHub API 토큰을 저장소 시크릿에 저장하세요. **Settings → Secrets and variables → Actions**에서 다음과 같이 설정하세요:
+   - WakaTime OAuth 액세스 토큰: `WAKATIME_API_KEY=<본인의 WakaTime OAuth 액세스 토큰>`
+   - GitHub 개인 액세스 토큰(PAT): `GH_TOKEN=<본인의 GitHub 액세스 토큰>`
+
 5. 요구사항에 따라 기능 플래그를 활성화하거나 비활성화할 수 있습니다.
 
 이 GitHub Action은 원하는 시간에 `cron`을 사용하여 실행할 수 있습니다. `cron` 표현식을 생성하려면 [Crontab.guru](https://crontab.guru/) 및 [this](https://crontab.cronhub.io/) 웹사이트를 참조하세요.
@@ -78,6 +84,8 @@
 
 이 줄들은 개발 메트릭스의 진입점이 될 것입니다.
 
+<a id="new-to-wakatime"></a>
+
 ## WakaTime을 처음 사용하는 경우
 
 WakaTime은 실제로 코딩에 소요된 시간을 알려줍니다. 이는 생산성과 경쟁력을 높이는 데 도움이 됩니다.
@@ -85,7 +93,14 @@ WakaTime은 실제로 코딩에 소요된 시간을 알려줍니다. 이는 생�
 - <https://wakatime.com>으로 이동하여 계정을 생성하십시오.
 - [WakaTime의 계정 설정](https://wakatime.com/settings/account)에서 WakaTime API 키를 가져오십시오.
 - 좋아하는 편집기 / IDE에 [WakaTime 플러그인](https://wakatime.com/plugins)을 설치하십시오.
-- 분석을 시작하려면 API 키를 붙여넣으십시오.
+- 편집기 / IDE의 WakaTime 플러그인에 API 키를 붙여넣어 코딩 활동 추적을 시작하세요.
+
+이 Action으로 코딩 통계를 조회하려면 **WakaTime OAuth 액세스 토큰**을 발급받으세요:
+
+- [WakaTime 계정](https://wakatime.com)에 로그인하세요.
+- [WakaTime OAuth 토큰 페이지](https://wakatime.com/oauth)를 여세요.
+- 개인 OAuth 액세스 토큰을 생성하고 복사하세요.
+- **중요:** WakaTime 계정 설정에 있는 API 키를 사용하지 마세요. API 키는 편집기 플러그인용이며 코딩 통계 조회에는 사용할 수 없습니다. 자세한 내용은 [WakaTime API 문서](https://wakatime.com/developers#authentication)를 참조하세요.
 
 ### 프로필 저장소
 
@@ -274,6 +289,57 @@ CSS          2 repos        █░░░░░░░░░░░░░░░░�
 |    2    |      ⣿     |       ⣀     |
 |    3    |      ⬛    |       ⬜    |
 
+**SVG 진행 표시줄**
+
+다음 플래그를 사용하여 Unicode 텍스트 막대에서 화려한 SVG 막대로 전환할 수 있습니다:
+
+- `BAR_STYLE` — SVG 막대를 활성화하려면 `"svg"`로 설정하거나 Unicode 막대의 경우 `"text"` (기본값)
+- `BAR_COLOR` — 채워진 부분의 16진수 색상 (기본값: `"#90CAF9"` 연한 파란색)
+- `BAR_TRACK_COLOR` — 배경 트랙의 16진수 색상 (기본값: `"#172f45"` 진한 파란색)
+- `BAR_RADIUS` — 둥근 모서리의 테두리 반지름 (기본값: `"0"` 정사각형)
+  - `"0"` = 날카로운 정사각형 모서리
+  - `"4"` = 미묘하게 둥근 모서리
+  - 모든 양의 정수가 작동합니다
+- `TEXT_PRIMARY_COLOR` — 언어/프로젝트 이름과 같은 SVG 목록의 기본 텍스트에 대한 16진수 색상 (기본값: `"#c9d1d9"`)
+- `TEXT_SECONDARY_COLOR` — 시간과 백분율과 같은 SVG 목록의 보조 텍스트에 대한 16진수 색상 (기본값: `"#8b949e"`)
+
+SVG 막대가 활성화된 워크플로 예:
+
+```yaml
+- uses: anmol098/waka-readme-stats@master
+  with:
+    WAKATIME_API_KEY: ${{ secrets.WAKATIME_API_KEY }}
+    GH_TOKEN: ${{ secrets.GH_TOKEN }}
+    BAR_STYLE: "svg"
+    BAR_COLOR: "#90CAF9"
+    BAR_TRACK_COLOR: "#172f45"
+    BAR_RADIUS: "4"
+    TEXT_PRIMARY_COLOR: "#c9d1d9"
+    TEXT_SECONDARY_COLOR: "#8b949e"
+```
+
+**변경 전 / 후**
+
+기본 Unicode 막대 (`BAR_STYLE: "text"`, 또는 `BAR_STYLE` 생략):
+
+```text
+Vue          8 repos        ██████░░░░░░░░░░░░░░░░░░░   25.0%
+Java         6 repos        ████░░░░░░░░░░░░░░░░░░░░░   18.75%
+JavaScript   6 repos        ████░░░░░░░░░░░░░░░░░░░░░   18.75%
+PHP          3 repos        ██░░░░░░░░░░░░░░░░░░░░░░░   9.38%
+Python       2 repos        █░░░░░░░░░░░░░░░░░░░░░░░░   6.25%
+Dart         2 repos        █░░░░░░░░░░░░░░░░░░░░░░░░   6.25%
+CSS          2 repos        █░░░░░░░░░░░░░░░░░░░░░░░░   6.25%
+```
+
+SVG 막대, 직각 (`BAR_STYLE: "svg"`, `BAR_RADIUS: "0"`, 기본 `BAR_COLOR` / `BAR_TRACK_COLOR`):
+
+![SVG 진행 막대(직각 모서리)](https://i.imgur.com/eShKuJH.png)
+
+SVG 막대, 둥근 모서리 (`BAR_STYLE: "svg"`, `BAR_RADIUS: "4"`):
+
+![SVG 진행 막대(둥근 모서리)](https://i.imgur.com/dYOgG6I.png)
+
 `DEBUG_LOGGING` 플래그를 설정하여 GitHub Action의 출력 세부 정보 수준을 높일 수 있으며, 기본값은 내부 실행자 디버그 속성과 같습니다.
 
 **타임라인**
@@ -311,6 +377,7 @@ CSS          2 repos        █░░░░░░░░░░░░░░░░�
 10. [Arnav Jindal](https://github.com/Daggy1234): Pull Request [#48](https://github.com/anmol098/waka-readme-stats/pull/48)을 위한 기여
 11. [Daniel Rowe](https://github.com/DanRowe): Pull Request [#57](https://github.com/anmol098/waka-readme-stats/pull/57)을 위한 기여
 12. [Ss5h](https://github.com/tlatkdgus1): 번역을 위한 자연어 문장 작성 지원 추가 [#136](https://github.com/anmol098/waka-readme-stats/pull/136)
+13. [acheronx0577](https://github.com/acheronx0577): 색상 및 모양 옵션을 갖춘 SVG 진행 막대 지원 추가 [#657](https://github.com/anmol098/waka-readme-stats/pull/657)
 
 <details>
 
@@ -455,6 +522,8 @@ CSS          2 repos        █░░░░░░░░░░░░░░░░�
 - [Luicen Loua](https://github.com/lucien-loua)
 
 - [DataBoySu](https://github.com/DataBoySu)
+
+- [AcheronX.](https://github.com/acheronx0577)
 
 </details>
 

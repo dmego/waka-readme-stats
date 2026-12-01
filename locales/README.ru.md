@@ -48,9 +48,15 @@
 
 ## Подготовительные действия
 
+> [!IMPORTANT]
+> **Изменение аутентификации в API WakaTime (с 1 ноября 2026 года)**
+>
+> С 1 ноября 2026 года API-ключи WakaTime можно использовать только в поддерживаемых плагинах. Для доступа к статистике программирования другие интеграции, включая эту GitHub Action, должны использовать **личный OAuth-токен**.
+>
+> Получите токен на странице [WakaTime OAuth](https://wakatime.com/oauth) и замените значение существующего секрета репозитория `WAKATIME_API_KEY`. Менять имя секрета или настройки рабочего процесса не требуется.
+
 1. Вам нужно обновить файл markdown (`.md`) с двумя комментариями. Вы можете обратиться [здесь](#update-your-readme) для обновления.
-2. Вам понадобится API-ключ WakaTime. Вы можете получить его в настройках аккаунта WakaTime
-    - Вы можете обратиться [здесь](#new-to-wakatime), если вы новичок в WakaTime.
+2. Для получения статистики программирования вам понадобится **токен доступа OAuth WakaTime**. Инструкции по настройке отслеживания и получению токена приведены в разделе [Новый пользователь WakaTime](#new-to-wakatime).
 3. Вам понадобится токен GitHub API с областью `repo` и `user` с [здесь](https://github.com/settings/tokens), если вы запускаете действие для получения метрик коммитов.
    - Вы можете использовать [этот](#profile-repository) пример, чтобы разобраться.
 
@@ -58,10 +64,10 @@
 > Enabling the `repo` scope seems **DANGEROUS**, \
 > but this GitHub Action only accesses your commit timestamps and the number of lines of code added or deleted in repositories that you contributed to.
 
-4. Вам нужно сохранить ключ API WakaTime и токен API GitHub в секреты репозитория. Вы можете найти их в настройках вашего репозитория. \
-  Убедитесь, что сохранили их следующим образом:
-    - Ключ API WakaTime как `WAKATIME_API_KEY=<your wakatime API Key>`
-    - Личный токен доступа GitHub (PAT) как `GH_TOKEN=<your github access token>`
+4. Сохраните токен доступа OAuth WakaTime и токен GitHub API в секретах репозитория. Откройте **Settings → Secrets and variables → Actions** и сохраните их следующим образом:
+   - Токен доступа OAuth WakaTime: `WAKATIME_API_KEY=<ваш токен доступа OAuth WakaTime>`
+   - Личный токен доступа GitHub (PAT): `GH_TOKEN=<ваш токен доступа GitHub>`
+
 5. Вы можете включать и отключать флаги функций в зависимости от ваших требований.
 
 Эта GitHub Action может быть настроена для запуска в любое время, которое вы хотите, с использованием `cron`. Посмотрите [Crontab.guru](https://crontab.guru/) и [этот](https://crontab.cronhub.io/) сайт, чтобы сгенерировать выражения `cron`.
@@ -79,6 +85,8 @@
 
 Эти строки будут нашими точками входа для метрик разработчика.
 
+<a id="new-to-wakatime"></a>
+
 ## Новый пользователь WakaTime
 
 WakaTime дает вам представление о времени, которое вы действительно потратили на программирование. Это помогает повысить вашу продуктивность и конкурентоспособность.
@@ -86,7 +94,14 @@ WakaTime дает вам представление о времени, кото�
 - Перейдите на <https://wakatime.com> и создайте учетную запись.
 - Получите ваш WakaTime API Key в [Настройках учетной записи WakaTime](https://wakatime.com/settings/account).
 - Установите [плагин WakaTime](https://wakatime.com/plugins) в вашем любимом редакторе / IDE.
-- Вставьте ваш API-ключ, чтобы начать анализ.
+- Вставьте API-ключ в плагин WakaTime в вашем редакторе / IDE, чтобы начать отслеживание активности программирования.
+
+Для получения статистики программирования с помощью этой Action получите **токен доступа OAuth WakaTime**:
+
+- Войдите в свою [учётную запись WakaTime](https://wakatime.com).
+- Откройте [страницу OAuth-токенов WakaTime](https://wakatime.com/oauth).
+- Создайте и скопируйте личный токен доступа OAuth.
+- **Важно:** Не используйте API-ключ из настроек учётной записи WakaTime. API-ключи предназначены для плагинов редакторов и не могут использоваться для получения статистики программирования. Подробнее см. в [документации API WakaTime](https://wakatime.com/developers#authentication).
 
 ### Профиль репозитория
 
@@ -275,6 +290,57 @@ CSS          2 repos        █░░░░░░░░░░░░░░░░�
 |    2    |      ⣿     |       ⣀     |
 |    3    |      ⬛    |       ⬜    |
 
+**SVG Полосы Прогресса**
+
+Вы можете переключаться с текстовых полос Unicode на цветные полосы SVG, используя следующие флаги:
+
+- `BAR_STYLE` — Установите `"svg"` для включения SVG полос, или `"text"` (по умолчанию) для текстовых полос Unicode
+- `BAR_COLOR` — Шестнадцатеричный цвет для заполненной части (по умолчанию: `"#90CAF9"` светло-синий)
+- `BAR_TRACK_COLOR` — Шестнадцатеричный цвет для фоновой дорожки (по умолчанию: `"#172f45"` тёмно-синий)
+- `BAR_RADIUS` — Радиус границы для скруглённых углов (по умолчанию: `"0"` для квадрата)
+  - `"0"` = Острые квадратные края
+  - `"4"` = Слегка скруглённые углы
+  - Любое положительное целое число работает
+- `TEXT_PRIMARY_COLOR` — Шестнадцатеричный цвет для основного текста SVG-списка, например, названий языков/проектов (по умолчанию: `"#c9d1d9"`)
+- `TEXT_SECONDARY_COLOR` — Шестнадцатеричный цвет для вспомогательного текста SVG-списка, например, времени и процентов (по умолчанию: `"#8b949e"`)
+
+Пример рабочего процесса с включенными SVG полосами:
+
+```yaml
+- uses: anmol098/waka-readme-stats@master
+  with:
+    WAKATIME_API_KEY: ${{ secrets.WAKATIME_API_KEY }}
+    GH_TOKEN: ${{ secrets.GH_TOKEN }}
+    BAR_STYLE: "svg"
+    BAR_COLOR: "#90CAF9"
+    BAR_TRACK_COLOR: "#172f45"
+    BAR_RADIUS: "4"
+    TEXT_PRIMARY_COLOR: "#c9d1d9"
+    TEXT_SECONDARY_COLOR: "#8b949e"
+```
+
+**До и после**
+
+Стандартные Unicode-полосы (`BAR_STYLE: "text"` или если `BAR_STYLE` не указан):
+
+```text
+Vue          8 repos        ██████░░░░░░░░░░░░░░░░░░░   25.0%
+Java         6 repos        ████░░░░░░░░░░░░░░░░░░░░░   18.75%
+JavaScript   6 repos        ████░░░░░░░░░░░░░░░░░░░░░   18.75%
+PHP          3 repos        ██░░░░░░░░░░░░░░░░░░░░░░░   9.38%
+Python       2 repos        █░░░░░░░░░░░░░░░░░░░░░░░░   6.25%
+Dart         2 repos        █░░░░░░░░░░░░░░░░░░░░░░░░   6.25%
+CSS          2 repos        █░░░░░░░░░░░░░░░░░░░░░░░░   6.25%
+```
+
+SVG-полосы, прямые углы (`BAR_STYLE: "svg"`, `BAR_RADIUS: "0"`, значения `BAR_COLOR` / `BAR_TRACK_COLOR` по умолчанию):
+
+![SVG-индикаторы (прямые углы)](https://i.imgur.com/eShKuJH.png)
+
+SVG-полосы, скруглённые углы (`BAR_STYLE: "svg"`, `BAR_RADIUS: "4"`):
+
+![SVG-индикаторы (скруглённые)](https://i.imgur.com/dYOgG6I.png)
+
 Флаг `DEBUG_LOGGING` может быть установлен для увеличения подробности вывода GitHub Action, по умолчанию равен внутреннему свойству отладки исполнителя
 
 **Таймлайн**
@@ -312,6 +378,7 @@ CSS          2 repos        █░░░░░░░░░░░░░░░░�
 10. [Arnav Jindal](https://github.com/Daggy1234): Для Pull Request [#48](https://github.com/anmol098/waka-readme-stats/pull/48)
 11. [Daniel Rowe](https://github.com/DanRowe): Для Pull Request [#57](https://github.com/anmol098/waka-readme-stats/pull/57)
 12. [Ss5h](https://github.com/tlatkdgus1): Для добавления поддержки естественного написания предложений для перевода [#136](https://github.com/anmol098/waka-readme-stats/pull/136)
+13. [acheronx0577](https://github.com/acheronx0577): Для добавления поддержки SVG прогресс-баров с параметрами цвета и формы [#657](https://github.com/anmol098/waka-readme-stats/pull/657)
 
 <details>
 
@@ -456,6 +523,8 @@ CSS          2 repos        █░░░░░░░░░░░░░░░░�
 - [Luicen Loua](https://github.com/lucien-loua)
 
 - [DataBoySu](https://github.com/DataBoySu)
+
+- [AcheronX.](https://github.com/acheronx0577)
 
 </details>
 

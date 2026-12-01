@@ -47,9 +47,15 @@
 
 ## プリペアワーク
 
+> [!IMPORTANT]
+> **WakaTime API の認証方式の変更（2026年11月1日より適用）**
+>
+> 2026年11月1日以降、WakaTime API キーは対応するプラグインでのみ使用できます。この GitHub Action を含むその他の連携では、コーディング統計の取得に**個人用 OAuth トークン**が必要です。
+>
+> [WakaTime OAuth](https://wakatime.com/oauth) でトークンを取得し、リポジトリの既存のシークレット `WAKATIME_API_KEY` の値を置き換えてください。シークレット名やワークフローの設定を変更する必要はありません。
+
 1. `.md`ファイルのマークダウンファイルを2つのコメントで更新する必要があります。更新方法は[こちら](#update-your-readme)を参照してください。
-2. WakaTime APIキーが必要です。これはWakaTimeアカウント設定から取得できます。
-    - WakaTimeに新規ユーザーの場合、[こちら](#new-to-wakatime)を参照してください。
+2. コーディング統計を取得するには、**WakaTime OAuth アクセストークン**が必要です。トラッキングの設定とトークンの取得手順は、[WakaTimeに新規登録](#new-to-wakatime)を参照してください。
 3. コミットメトリクスを取得するアクションを実行する場合、[こちら](https://github.com/settings/tokens)から`repo`および`user`スコープを持つGitHub APIトークンが必要です。
    - これについては、[こちら](#profile-repository)の例を参照してください。
 
@@ -57,10 +63,10 @@
 > Enabling the `repo` scope seems **DANGEROUS**, \
 > but this GitHub Action only accesses your commit timestamps and the number of lines of code added or deleted in repositories that you contributed to.
 
-4. リポジトリのシークレットにWakaTime APIキーおよびGitHub APIトークンを保存する必要があります。リポジトリの「設定」で確認できます。  
-  以下の通りに保存してください:
-    - WakaTime APIキーを`WAKATIME_API_KEY=<your wakatime API Key>`として保存
-    - GitHubパーソナルアクセストークン(PAT)を`GH_TOKEN=<your github access token>`として保存
+4. WakaTime OAuth アクセストークンと GitHub API トークンをリポジトリのシークレットに保存してください。**Settings → Secrets and variables → Actions** を開き、次のように設定します:
+   - WakaTime OAuth アクセストークン: `WAKATIME_API_KEY=<あなたの WakaTime OAuth アクセストークン>`
+   - GitHub 個人用アクセストークン（PAT）: `GH_TOKEN=<あなたの GitHub アクセストークン>`
+
 5. ご要望に応じて、機能フラグを有効または無効にできます。
 
 このGitHub Actionは、`cron`を使用していつでも実行できます。`cron`式を生成するには、[Crontab.guru](https://crontab.guru/)および[this](https://crontab.cronhub.io/)のウェブサイトをご覧ください。
@@ -78,6 +84,8 @@
 
 これらの行は、開発者メトリクスのエントリポイントとなります。
 
+<a id="new-to-wakatime"></a>
+
 ## WakaTimeに新規登録
 
 WakaTimeは、実際にコーディングに費やした時間を把握するのに役立ちます。これにより、生産性と競争力を向上させることができます。
@@ -85,7 +93,14 @@ WakaTimeは、実際にコーディングに費やした時間を把握するの
 - <https://wakatime.com>にアクセスし、アカウントを作成してください。
 - [WakaTimeのアカウント設定](https://wakatime.com/settings/account)からWakaTime APIキーを取得してください。
 - お気に入りのエディタ/IDEに[WakaTimeプラグイン](https://wakatime.com/plugins)をインストールしてください。
-- APIキーを貼り付け、分析を開始してください。
+- エディタ / IDE の WakaTime プラグインに API キーを貼り付けて、コーディング活動の記録を開始してください。
+
+この Action でコーディング統計を取得するには、**WakaTime OAuth アクセストークン**を取得してください:
+
+- [WakaTime アカウント](https://wakatime.com)にログインします。
+- [WakaTime OAuth トークンページ](https://wakatime.com/oauth)を開きます。
+- 個人用 OAuth アクセストークンを生成してコピーします。
+- **重要:** WakaTime のアカウント設定にある API キーは使用しないでください。API キーはエディタのプラグイン用であり、コーディング統計の取得には使用できません。詳細は [WakaTime API ドキュメント](https://wakatime.com/developers#authentication)を参照してください。
 
 ### プロファイル リポジトリ
 
@@ -274,6 +289,57 @@ CSS          2 repos        █░░░░░░░░░░░░░░░░�
 |    2    |      ⣿     |       ⣀     |
 |    3    |      ⬛    |       ⬜    |
 
+**SVGプログレッシブバー**
+
+UnicodeテキストバーからカラフルなSVGバーに切り替えるには、以下のフラグを使用できます:
+
+- `BAR_STYLE` — `"svg"` に設定してSVGバーを有効にするか、`"text"` (デフォルト) でUnicodeバーを使用
+- `BAR_COLOR` — 塗りつぶされた部分の16進数色 (デフォルト: `"#90CAF9"` 薄い青)
+- `BAR_TRACK_COLOR` — 背景トラックの16進数色 (デフォルト: `"#172f45"` 濃い青)
+- `BAR_RADIUS` — 角を丸くするための境界半径 (デフォルト: `"0"` は正方形)
+  - `"0"` = シャープな正方形のエッジ
+  - `"4"` = わずかに丸められたコーナー
+  - 任意の正の整数が機能します
+- `TEXT_PRIMARY_COLOR` — 言語名やプロジェクト名など、SVG リストのプライマリテキストの 16 進数色 (デフォルト: `"#c9d1d9"`)
+- `TEXT_SECONDARY_COLOR` — 時間やパーセンテージなど、SVG リストのセカンダリテキストの 16 進数色 (デフォルト: `"#8b949e"`)
+
+SVGバーが有効なワークフロー例:
+
+```yaml
+- uses: anmol098/waka-readme-stats@master
+  with:
+    WAKATIME_API_KEY: ${{ secrets.WAKATIME_API_KEY }}
+    GH_TOKEN: ${{ secrets.GH_TOKEN }}
+    BAR_STYLE: "svg"
+    BAR_COLOR: "#90CAF9"
+    BAR_TRACK_COLOR: "#172f45"
+    BAR_RADIUS: "4"
+    TEXT_PRIMARY_COLOR: "#c9d1d9"
+    TEXT_SECONDARY_COLOR: "#8b949e"
+```
+
+**変更前 / 変更後**
+
+既定の Unicode バー（`BAR_STYLE: "text"`、または `BAR_STYLE` を省略）:
+
+```text
+Vue          8 repos        ██████░░░░░░░░░░░░░░░░░░░   25.0%
+Java         6 repos        ████░░░░░░░░░░░░░░░░░░░░░   18.75%
+JavaScript   6 repos        ████░░░░░░░░░░░░░░░░░░░░░   18.75%
+PHP          3 repos        ██░░░░░░░░░░░░░░░░░░░░░░░   9.38%
+Python       2 repos        █░░░░░░░░░░░░░░░░░░░░░░░░   6.25%
+Dart         2 repos        █░░░░░░░░░░░░░░░░░░░░░░░░   6.25%
+CSS          2 repos        █░░░░░░░░░░░░░░░░░░░░░░░░   6.25%
+```
+
+SVG バー・直角（`BAR_STYLE: "svg"`, `BAR_RADIUS: "0"`、既定の `BAR_COLOR` / `BAR_TRACK_COLOR`）:
+
+![SVG プログレスバー（直角）](https://i.imgur.com/eShKuJH.png)
+
+SVG バー・角丸（`BAR_STYLE: "svg"`, `BAR_RADIUS: "4"`）:
+
+![SVG プログレスバー（角丸）](https://i.imgur.com/dYOgG6I.png)
+
 `DEBUG_LOGGING` フラグを設定することで、GitHub Actionの出力の詳細度を増やすことができます。デフォルトでは内部ランナーのデバッグプロパティに等しくなります。
 
 **タイムライン**
@@ -310,6 +376,7 @@ CSS          2 repos        █░░░░░░░░░░░░░░░░�
 10. [Arnav Jindal](https://github.com/Daggy1234): プルリクエスト [#48](https://github.com/anmol098/waka-readme-stats/pull/48) への貢献
 11. [Daniel Rowe](https://github.com/DanRowe): プルリクエスト [#57](https://github.com/anmol098/waka-readme-stats/pull/57) への貢献
 12. [Ss5h](https://github.com/tlatkdgus1): 翻訳用自然文の記述をサポート [#136](https://github.com/anmol098/waka-readme-stats/pull/136)
+13. [acheronx0577](https://github.com/acheronx0577): 色と形のオプション付き SVG プログレスバーのサポートを追加 [#657](https://github.com/anmol098/waka-readme-stats/pull/657)
 
 <details>
 
@@ -454,6 +521,8 @@ CSS          2 repos        █░░░░░░░░░░░░░░░░�
 - [Luicen Loua](https://github.com/lucien-loua)
 
 - [DataBoySu](https://github.com/DataBoySu)
+
+- [AcheronX.](https://github.com/acheronx0577)
 
 </details>
 
